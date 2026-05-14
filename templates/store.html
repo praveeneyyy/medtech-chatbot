@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Medtech | Medicine Store{% endblock %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="section-header" style="margin-top: 2rem;">
+        <h1>Medicine Store</h1>
+        <p style="color: var(--text-secondary);">Browse our quality medical products and supplements.</p>
+    </div>
+
+    <div class="category-scroll">
+        <a href="#" class="cat-chip active">All Products</a>
+        {% for cat in categories %}
+        <a href="#" class="cat-chip">{{ cat }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="products-grid">
+        {% for item in products %}
+        <div class="product-card">
+            <img src="{{ item.img }}" alt="{{ item.name }}" class="product-img">
+            <div class="product-info">
+                <h3>{{ item.name }}</h3>
+                <div class="product-meta">
+                    <span class="product-price">{{ item.price }}</span>
+                    <button class="add-cart-btn"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

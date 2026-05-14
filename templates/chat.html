@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Medtech | AI Health Assistant{% endblock %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="chat-container">
+        <div class="card glass-card">
+            <div class="card-header">
+                <div class="d-flex align-items-center">
+                    <div class="position-relative bot-avatar-wrapper">
+                        <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img" alt="Bot Avatar">
+                        <span class="online_icon"></span>
+                    </div>
+                    <div class="user_info ms-3">
+                        <span class="bot-name">Medical AI Assistant</span>
+                        <div class="status-indicator">
+                            <span class="pulse-dot"></span>
+                            <p class="mb-0 status-text">Active Now</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="messageFormeight" class="msg_card_body">
+                <div class="d-flex justify-content-start mb-4">
+                    <div class="msg_cotainer">
+                        Hello! I'm your AI health assistant. What's on your mind today?
+                        <span class="msg_time">Just now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer chat-footer">
+                <form id="messageArea" class="input-group-custom">
+                    <input type="text" id="text" name="msg" placeholder="Describe symptoms or ask about meds..." autocomplete="off" class="type_msg" required />
+                    <div class="action-buttons">
+                        <button type="submit" id="send" class="icon-btn send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05) !important;
+    }
+    .bot-avatar-wrapper {
+        position: relative;
+    }
+    .user_img {
+        height: 50px; width: 50px;
+        border: 1px solid var(--glass-border);
+        padding: 2px;
+        background: #f8fafc;
+        border-radius: 50%;
+    }
+    .bot-name {
+        font-weight: 600; font-size: 1.1rem; color: #1e293b;
+    }
+    .status-indicator {
+        display: flex; align-items: center; gap: 6px;
+    }
+    .pulse-dot {
+        width: 8px; height: 8px; background: #10b981; border-radius: 50%;
+    }
+    .status-text { font-size: 0.8rem; color: #64748b; }
+    
+    .chat-footer {
+        background: transparent; border-top: 1px solid var(--glass-border);
+        padding: 1rem !important;
+    }
+    .input-group-custom {
+        display: flex; align-items: center; background: #f8fafc;
+        border-radius: 12px; padding: 5px 10px; border: 1px solid #cbd5e1;
+    }
+    .input-group-custom:focus-within {
+        border-color: var(--accent-teal);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    .type_msg {
+        flex: 1; border: none !important; background: transparent !important;
+        color: #1e293b !important; padding: 12px !important; outline: none !important;
+    }
+    .action-buttons { display: flex; gap: 8px; margin-right: 5px; }
+    .icon-btn {
+        width: 40px; height: 40px; border-radius: 8px; border: none;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+    }
+    .send-btn { background: var(--primary-gradient); color: white; }
+    .send-btn:hover { background: #0284c7; }
+
+    .msg_cotainer, .msg_cotainer_send {
+        border-radius: 20px !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .msg_time, .msg_time_send {
+        font-size: 0.65rem; opacity: 0.6; position: absolute; bottom: -18px;
+    }
+    .msg_time { left: 5px; }
+    .msg_time_send { right: 5px; color: var(--text-secondary); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        function scrollToBottom() {
+            var msgBody = document.getElementById("messageFormeight");
+            msgBody.scrollTop = msgBody.scrollHeight;
+        }
+
+        const inputField = document.getElementById('text');
+
+        $("#messageArea").on("submit", async function(event) {
+            event.preventDefault();
+            const date = new Date();
+            const str_time = date.getHours().toString().padStart(2, '0') + ":" + date.getMinutes().toString().padStart(2, '0');
+            var rawText = $("#text").val();
+
+            var userHtml = `
+                <div class="d-flex justify-content-end mb-4">
+                    <div class="msg_cotainer_send">
+                        ${rawText}
+                        <span class="msg_time_send">${str_time}</span>
+                    </div>
+                </div>`;
+            
+            $("#text").val("");
+            $("#messageFormeight").append(userHtml);
+            scrollToBottom();
+
+            // Create Bot Message container with a unique ID for streaming
+            const botMsgId = "bot-" + Date.now();
+            var botHtml = `
+                <div class="d-flex justify-content-start mb-4">
+                    <div class="msg_cotainer" id="${botMsgId}">
+                        <span class="typing-placeholder">Consulting Medtech Knowledge Base...</span>
+                        <span class="msg_time">${str_time}</span>
+                    </div>
+                </div>`;
+            $("#messageFormeight").append(botHtml);
+            scrollToBottom();
+
+            try {
+                const response = await fetch("/get", {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ msg: rawText })
+                });
+
+                if (!response.ok) throw new Error("Network response was not ok");
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                const botMsgContainer = document.getElementById(botMsgId);
+                let fullText = "";
+
+                // Stream the response
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    fullText += chunk;
+                    
+                    // Update the container text (keeping the format)
+                    botMsgContainer.innerHTML = fullText;
+                    
+                    // Re-append the timestamp
+                    const timeSpan = document.createElement("span");
+                    timeSpan.className = "msg_time";
+                    timeSpan.innerText = str_time;
+                    botMsgContainer.appendChild(timeSpan);
+                    
+                    scrollToBottom();
+                }
+            } catch (error) {
+                console.error("Error fetching bot response:", error);
+                document.getElementById(botMsgId).innerHTML = "Sorry, I encountered an error. Please try again.";
+            }
+        });
+    });
+</script>
+{% endblock %}

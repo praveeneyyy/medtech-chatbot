@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Medtech | Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Your Trusted Online Medical Store</h1>
+    <p>Get your medicines delivered right to your doorstep. Consult with our AI Health Assistant for personalized advice.</p>
+    <div class="hero-actions">
+        <a href="/store" class="cta-button">Shop Medicines</a>
+        <a href="/chat" class="cta-button outline-btn" style="margin-left: 20px;">Ask AI Assistant</a>
+    </div>
+</section>
+
+<div class="section-header">
+    <h2>Shop by Category</h2>
+</div>
+<div class="category-scroll">
+    <a href="#" class="cat-chip active">All Products</a>
+    {% for cat in categories %}
+    <a href="#" class="cat-chip">{{ cat }}</a>
+    {% endfor %}
+</div>
+
+<div class="section-header">
+    <h2>Trending Now</h2>
+</div>
+<div class="products-grid">
+    {% for item in trending %}
+    <div class="product-card">
+        <img src="{{ item.img }}" alt="{{ item.name }}" class="product-img">
+        <div class="product-info">
+            <h3>{{ item.name }}</h3>
+            <div class="product-meta">
+                <span class="product-price">{{ item.price }}</span>
+                <button class="add-cart-btn"><i class="fa-solid fa-plus"></i></button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
